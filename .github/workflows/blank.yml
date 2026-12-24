@@ -33,10 +33,82 @@ jobs:
           token: ${{ secrets.STATS_TOKEN }}
           fail_on_error: true
 
+      - name: Export language statistics
+        run: |
+          python3 <<'PY'
+          import json
+          import re
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          ns = {"svg": "http://www.w3.org/2000/svg"}
+          root = ET.parse("profile/top-langs.svg").getroot()
+
+          languages = []
+
+          for group in root.findall(".//svg:g", ns):
+              text = group.find(
+                  "svg:text[@data-testid='lang-name']", ns
+              )
+
+              if text is None:
+                  continue
+
+              circle = group.find("svg:circle", ns)
+
+              if circle is None:
+                  raise ValueError("Missing language color")
+
+              content = "".join(text.itertext()).strip()
+              match = re.fullmatch(
+                  r"(.+?)\s+(\d+(?:\.\d+)?)%",
+                  content
+              )
+
+              if not match:
+                  raise ValueError("Invalid language label")
+
+              name, percentage = match.groups()
+              percentage = float(percentage)
+              color = circle.get("fill", "")
+
+              if not 0 <= percentage <= 100:
+                  raise ValueError("Invalid percentage")
+
+              if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+                  raise ValueError("Invalid color")
+
+              languages.append({
+                  "name": name,
+                  "percentage": percentage,
+                  "color": color
+              })
+
+          if not 1 <= len(languages) <= 6:
+              raise ValueError("Invalid language count")
+
+          if len({x["name"] for x in languages}) != len(languages):
+              raise ValueError("Duplicate languages")
+
+          if abs(sum(x["percentage"] for x in languages) - 100) > 0.1:
+              raise ValueError("Invalid percentage total")
+
+          Path("profile/languages.json").write_text(
+              json.dumps(
+                  {"languages": languages},
+                  ensure_ascii=False,
+                  indent=2
+              ) + "\n",
+              encoding="utf-8"
+          )
+
+          print(f"Exported {len(languages)} languages")
+          PY
+
       - name: Commit cards
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add profile/*.svg
+          git add profile/*.svg profile/languages.json
           git commit -m "Update README cards" || exit 0
           git push
