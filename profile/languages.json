@@ -1,33 +1,33 @@
 {
   "languages": [
     {
-      "name": "Java",
-      "percentage": 70.53,
-      "color": "#b07219"
-    },
-    {
       "name": "C#",
-      "percentage": 15.79,
+      "percentage": 80.37,
       "color": "#7355dd"
     },
     {
+      "name": "Java",
+      "percentage": 16.4,
+      "color": "#b07219"
+    },
+    {
       "name": "CSS",
-      "percentage": 9.72,
+      "percentage": 2.26,
       "color": "#663399"
     },
     {
-      "name": "Vue",
-      "percentage": 1.43,
-      "color": "#41b883"
-    },
-    {
       "name": "TypeScript",
-      "percentage": 1.3,
+      "percentage": 0.35,
       "color": "#3178c6"
     },
     {
+      "name": "Vue",
+      "percentage": 0.33,
+      "color": "#41b883"
+    },
+    {
       "name": "C++",
-      "percentage": 1.25,
+      "percentage": 0.29,
       "color": "#f34b7d"
     }
   ]
